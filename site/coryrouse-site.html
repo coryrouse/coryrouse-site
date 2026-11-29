@@ -720,7 +720,9 @@ var vh=window.innerHeight;
 /* count-up */
 var nums=[].slice.call(root.querySelectorAll('.stats b'));
 function fmt(n,comma){var t=String(n);return comma?t.replace(/\B(?=(\d{3})+(?!\d))/g,','):t}
-nums.forEach(function(b){var t=b.textContent,m=t.match(/^(\D*)([\d,]+)(.*)$/);if(!m)return;b.dataset.final=t;b.dataset.pre=m[1];b.dataset.suf=m[3];b.dataset.n=m[2].replace(/,/g,'');b.dataset.c=m[2].indexOf(',')>-1?'1':'';if(b.getBoundingClientRect().top>vh*.9){b.textContent=m[1]+'0'+m[3]}else b.dataset.done='1'});
+nums.forEach(function(b){var t=b.textContent,m=t.match(/^(\D*)([\d,]+)(.*)$/);if(!m)return;b.dataset.final=t;b.dataset.pre=m[1];b.dataset.suf=m[3];b.dataset.n=m[2].replace(/,/g,'');b.dataset.c=m[2].indexOf(',')>-1?'1':'';if(b.getBoundingClientRect().top<=vh*.9)b.dataset.done='1'});
+var pio=new IntersectionObserver(function(es){es.forEach(function(e){var b=e.target;if(e.isIntersecting&&!b.dataset.done&&!b.dataset.armed){b.dataset.armed='1';b.setAttribute('aria-label',b.dataset.final);b.textContent=b.dataset.pre+'0'+b.dataset.suf;pio.unobserve(b)}})},{rootMargin:'0px 0px 25% 0px'});
+nums.forEach(function(b){if(!b.dataset.done)pio.observe(b)});
 function run(b){if(b.dataset.done)return;b.dataset.done='1';var end=+b.dataset.n,t0=null,d=end>100?1600:1100;b.setAttribute('aria-label',b.dataset.final);
 function f(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/d),e=1-Math.pow(1-k,3);b.textContent=b.dataset.pre+fmt(Math.round(end*e),b.dataset.c)+b.dataset.suf;if(k<1)requestAnimationFrame(f);else b.textContent=b.dataset.final}requestAnimationFrame(f)}
 var nio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run(e.target);nio.unobserve(e.target)}})},{threshold:.6});
