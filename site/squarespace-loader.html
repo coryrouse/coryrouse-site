@@ -1,0 +1,35 @@
+<!-- coryrouse.com loader: paste this into the Squarespace code block ONCE.
+     It pulls the live site from GitHub (site/coryrouse-site.html), so edits saved there go live in about 5 minutes. -->
+<div id="cr-root">
+  <div style="max-width:900px;margin:0 auto;padding:48px 24px;font-family:Georgia,serif;color:#1F2A44">
+    <p style="font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#2B4C9B">Senior Creative Director · Walt Disney Imagineering</p>
+    <h1 style="font-size:44px;line-height:1.05;margin:10px 0 18px">Living characters.<br>Living worlds.</h1>
+    <p style="font:17px/1.6 system-ui,sans-serif;color:#4E5568">I’m Cory Rouse, a senior creative director and social designer on multiple THEA Award-winning teams at Walt Disney Imagineering. I design immersive worlds and the cultures that deliver them, from the characters guests meet to the places they step into and the people who bring both to life every day.</p>
+    <p style="font:600 15px/1.6 system-ui,sans-serif"><a href="/s/Cory_Rouse_Resume_Web-1.pdf">Résumé (PDF)</a> · <a href="mailto:cory.rouse@gmail.com">Email</a> · <a href="https://www.linkedin.com/in/coryrouse/">LinkedIn</a> · <a href="https://www.instagram.com/cory.rouse/">Instagram</a></p>
+  </div>
+</div>
+<script>
+(function () {
+  var SRC = "https://raw.githubusercontent.com/coryrouse/coryrouse-site/main/site/coryrouse-site.html";
+  var root = document.getElementById("cr-root");
+  fetch(SRC, { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (html) {
+      var t = document.createElement("template");
+      t.innerHTML = html;
+      root.innerHTML = "";
+      root.appendChild(t.content);
+      root.querySelectorAll("script").forEach(function (old) {
+        var s = document.createElement("script");
+        for (var i = 0; i < old.attributes.length; i++) s.setAttribute(old.attributes[i].name, old.attributes[i].value);
+        s.textContent = old.textContent;
+        old.parentNode.replaceChild(s, old);
+      });
+      if (location.hash) {
+        var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (el) el.scrollIntoView();
+      }
+    })
+    .catch(function () { /* keep the summary above if GitHub can't be reached */ });
+})();
+</script>
