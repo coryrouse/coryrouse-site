@@ -438,6 +438,14 @@ section.page-section:has(.cr) .fluid-engine{display:block!important} section.pag
 .cr .bridge-band .bridge-a{opacity:calc(.25 + .75 * var(--p))}
 @media(prefers-reduced-motion:reduce){.cr .bridge-band{--p:1!important}.cr .bridge-band .bridge-photo{transform:none}.cr .reel-img{transition:none;transform:none}}
 
+/* v46: sticky dock nav with active section state */
+.cr nav a[aria-current]{color:var(--accent);background-size:100% 5px}
+.cr .cr-dock{position:fixed;left:0;right:0;top:0;z-index:999;background:rgba(248,243,234,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transform:translateY(-105%);transition:transform .35s ease;visibility:hidden}
+.cr .cr-dock.is-on{transform:none;visibility:visible}
+.cr .cr-dock header.top{padding-top:10px;padding-bottom:8px;margin-top:0;margin-bottom:0}
+.cr .cr-dock .brand-hat{max-height:26px;width:auto}
+@media(max-width:740px){.cr .cr-dock .brand{display:none}.cr .cr-dock header.top{padding-top:0;padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){.cr .cr-dock{transition:none}}
 /* v45: awards as a credential strip */
 .cr .creds{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:3px solid #C23A26;border-bottom:1px solid var(--line)}
 .cr .cred{padding:22px 18px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
@@ -668,4 +676,16 @@ function play(){if(still)return;clearInterval(tm);tm=setInterval(function(){show
 d.forEach(function(b,k){b.addEventListener('click',function(){show(k);play()})});
 st.addEventListener('mouseenter',stop);st.addEventListener('mouseleave',play);st.addEventListener('focusin',stop);st.addEventListener('focusout',play);
 if('IntersectionObserver' in window){new IntersectionObserver(function(es){es[0].isIntersecting?play():stop()}).observe(st)}else play();})();
+</script>
+<script>
+(function(){var root=document.querySelector('.cr'),hd=root&&root.querySelector('header.top');if(!hd)return;
+var dock=document.createElement('div');dock.className='cr-dock';dock.setAttribute('aria-hidden','true');var cl=hd.cloneNode(true);cl.removeAttribute('id');[].forEach.call(cl.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});[].forEach.call(cl.querySelectorAll('a'),function(a){a.tabIndex=-1});dock.appendChild(cl);root.appendChild(dock);
+var navs=[].slice.call(root.querySelectorAll('nav[aria-label="Portfolio"]'));
+var ids=[].slice.call(hd.querySelectorAll('nav a[href^="#cr-"]')).map(function(a){return a.getAttribute('href').slice(1)});
+var secs=ids.map(function(id){return document.getElementById(id)}).filter(Boolean),cur=null,tick=false;
+function setCur(id){if(id===cur)return;cur=id;navs.forEach(function(n){[].forEach.call(n.querySelectorAll('a'),function(a){if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','location');if(n.scrollWidth>n.clientWidth){n.scrollLeft=Math.max(0,a.offsetLeft-n.clientWidth/3)}}else a.removeAttribute('aria-current')})})}
+function upd(){tick=false;var vh=window.innerHeight,on=hd.getBoundingClientRect().bottom<0;dock.classList.toggle('is-on',on);dock.setAttribute('aria-hidden',String(!on));[].forEach.call(dock.querySelectorAll('a'),function(a){a.tabIndex=on?0:-1});
+var id=null;secs.forEach(function(s){if(s.getBoundingClientRect().top<=vh*.35)id=s.id});
+if((window.innerHeight+window.scrollY)>=document.documentElement.scrollHeight-4&&secs.length)id=secs[secs.length-1].id;setCur(id)}
+window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});window.addEventListener('resize',upd);upd();})();
 </script>
