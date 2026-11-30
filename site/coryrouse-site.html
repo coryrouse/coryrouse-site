@@ -615,6 +615,30 @@ section.page-section:has(.cr) .fluid-engine{display:block!important} section.pag
 .cr .planet-disc>*{position:relative;z-index:1}
 .cr .planet[aria-pressed="true"] .planet-disc:before{background:#E5553B}
 .cr.js-orbit .world-panel.is-out{opacity:.35;transition:opacity .25s}
+/* v55: tighter mobile top of page */
+@media(max-width:740px){
+.cr header.top{padding-top:12px!important;padding-bottom:8px!important;row-gap:6px!important}
+.cr header.top nav{gap:18px!important}
+.cr header.top nav a{font-size:14.5px!important}
+.cr .hero{padding:26px 0 38px!important}
+.cr .hero-grid .photo-wrap{width:106px!important;justify-self:end!important;align-self:start!important;margin-bottom:10px!important}
+.cr .hero-grid .photo-wrap .headshot,.cr .hero-grid .photo-wrap .hc-wrap{width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:4/5!important}
+.cr .hero-grid .photo-wrap .hat-note{position:absolute!important;left:-34px!important;right:auto!important;bottom:-10px!important;top:auto!important;width:auto!important;z-index:3;transform:rotate(-4deg)}
+.cr .hero-grid .photo-wrap .hat-card{padding:6px 10px!important}
+.cr .hero .label{margin:0!important;align-self:center!important}
+.cr .hero h1{margin-top:18px!important;font-size:clamp(36px,10.4vw,44px)!important;line-height:1.02!important}
+.cr .hero .hero-grid h1+p:not(.label){margin-top:14px!important;font-size:16.5px;line-height:1.55}
+.cr .hero .open-line{margin:16px 0 18px!important;font-size:15px!important}
+.cr .hero .cta-row{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}
+.cr .hero .cta-row .button{width:auto!important;min-height:46px;padding:11px 10px!important;font-size:14.5px!important;margin:0!important;display:flex;align-items:center;justify-content:center;text-align:center}
+.cr .hero .cta-row .resume{grid-column:1/-1}
+.cr .proof{padding-top:28px!important;padding-bottom:30px!important}
+.cr .proof .stats{gap:10px!important;margin-top:16px!important}
+.cr .proof .stats li{padding:12px 14px!important}
+.cr .proof .stats b{font-size:27px!important}
+.cr .proof .stats span{font-size:13.5px!important;line-height:1.4!important}
+.cr .brand-strip{margin-top:18px!important;padding-top:16px!important}
+}
 </style>
 <div class="cr" id="cr-top"><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="cr-paper" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="1" dy="2.5" stdDeviation="1.6" flood-color="#1F2A44" flood-opacity=".28"/><feDropShadow dx="2" dy="6" stdDeviation="5" flood-color="#1F2A44" flood-opacity=".14"/></filter></svg>
 <header class="wrap top">
