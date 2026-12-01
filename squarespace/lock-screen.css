@@ -1,0 +1,21 @@
+/* === Playtest lock screen: match coryrouse.com navy theme === */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;600;700&display=swap");
+.sqs-slide-wrapper[data-slide-type="lock-screen"] .sqs-slide-container,
+.sqs-slide-wrapper[data-slide-type="lock-screen"] .sqs-slide,
+.sqs-slide-wrapper[data-slide-type="lock-screen"] .sqs-slide-layer{background:radial-gradient(120% 90% at 50% 0%,#1F2A44 0%,#141B2E 62%)!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] .group-content{max-width:620px!important;margin:0 auto;padding:0 24px}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] [data-slice-type="lock"] svg .use-background{fill:transparent!important;stroke:#E9B949!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] [data-slice-type="lock"] svg .use-icon{fill:#E9B949!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] [data-slice-type="lock"] svg .use-mask{fill:#141B2E!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] [data-compound-type="logo"] h1{font-family:Inter,system-ui,sans-serif!important;font-size:14px!important;font-weight:700!important;letter-spacing:.22em!important;text-transform:uppercase!important;color:#E9B949!important;margin:18px 0 6px!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] [data-slice-type="heading"]:not([data-compound-type="logo"]) h1{font-family:Fraunces,Georgia,serif!important;font-weight:400!important;font-size:clamp(48px,9vw,84px)!important;line-height:1.02!important;letter-spacing:-.01em!important;text-transform:none!important;color:#F4EFE6!important;margin:0 0 18px!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] [data-slice-type="body"] p{font-family:Inter,system-ui,sans-serif!important;font-size:17px!important;line-height:1.6!important;color:#C9D0E0!important;text-transform:none!important;letter-spacing:0!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] [data-slice-type="body"] a{color:#E9B949!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] .password-form{position:relative;max-width:420px;margin:26px auto 0}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] input.password-input{font-family:Inter,system-ui,sans-serif!important;font-size:16px!important;color:#F4EFE6!important;background:#141B2E!important;border:1px solid #3A4668!important;border-radius:999px!important;padding:14px 60px 14px 22px!important;height:auto!important;width:100%!important;box-sizing:border-box!important;text-transform:none!important;letter-spacing:0!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] input.password-input::placeholder{color:#8A93AB!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] input.password-input:focus{outline:none!important;border-color:#E9B949!important;box-shadow:0 0 0 3px rgba(233,185,73,.25)!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] .password-form .arrow-icon{position:absolute!important;right:6px!important;top:50%!important;transform:translateY(-50%)!important;width:42px!important;height:42px!important;border-radius:50%!important;background:#E9B949!important;border:0!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] .password-form .arrow-icon svg{fill:#141B2E!important;stroke:#141B2E!important;color:#141B2E!important}
+.sqs-slide-wrapper[data-slide-type="lock-screen"] .error-message{color:#E5553B!important;font-family:Inter,system-ui,sans-serif!important}
+/* === end playtest lock screen === */

@@ -26,8 +26,24 @@
 .cr #pt-root .pt-bar .button{cursor:pointer;background:#fff;color:var(--ink);font-family:inherit;min-height:44px}
 .cr #pt-root .pt-frame{display:block;width:100%;max-width:480px;margin:0 auto;border:0;background:#000;box-shadow:0 10px 26px rgba(31,42,68,.18)}
 .cr #pt-root .pt-note{text-align:center;color:var(--muted);font-size:14px;margin:14px auto}
+/* Navy theme to match the homepage */
+body,#pt-page{background:#141B2E}
+.cr .pt-hero{background:#141B2E!important}
+.cr .pt-games,.cr .pt-games.light{background:#1A2340!important}
+.cr .pt-hero p.pt-intro,.cr #pt-root .pt-body p,.cr #pt-root .pt-note{color:#C9D0E0!important}
+.cr .pt-hero .label{color:#E9B949!important}
+.cr #pt-root .pt-card{background:#141B2E!important;border:1px solid #3A4668!important;border-radius:12px;color:#F4EFE6}
+.cr #pt-root .pt-card:hover,.cr #pt-root .pt-card:focus-visible{transform:scale(1.04);border-color:#E9B949!important;box-shadow:0 24px 50px -24px rgba(0,0,0,.7)}
+.cr #pt-root .pt-card:focus-visible{outline:3px solid #E9B949}
+.cr #pt-root .pt-card h3,.cr #pt-root .pt-title{color:#F4EFE6}
+.cr #pt-root .pt-card .pt-status,.cr #pt-root p.pt-status{color:#E9B949!important}
+.cr #pt-root .pt-tags li{background:#1A2340!important;border-color:#3A4668!important;color:#C9D0E0;border-radius:999px}
+.cr #pt-root .pt-bar .button{background:transparent!important;color:#F4EFE6!important;border:1px solid #C9D0E0!important;border-radius:999px}
+.cr #pt-root .pt-bar .button.primary{background:#E9B949!important;color:#141B2E!important;border-color:#E9B949!important}
+.cr #pt-root .pt-frame{border-radius:12px;box-shadow:0 24px 50px -24px rgba(0,0,0,.8)}
+@media(prefers-reduced-motion:reduce){.cr #pt-root .pt-card:hover{transform:none}}
 </style>
-<div id="pt-page"><p style="text-align:center;font:15px system-ui,sans-serif;color:#4E5568;padding:40px">Loading the playtest…</p></div>
+<div id="pt-page"><p style="text-align:center;font:15px system-ui,sans-serif;color:#C9D0E0;background:#141B2E;padding:40px">Loading the playtest…</p></div>
 <script>
 (function () {
   var REPO = "https://raw.githubusercontent.com/coryrouse/coryrouse-site/main/";
@@ -41,7 +57,7 @@
   // 1. Borrow the homepage's look: its stylesheet, paper-shadow filter, header and footer.
   function shell(html) {
     var doc = new DOMParser().parseFromString(html, "text/html");
-    var style = doc.querySelector("style"), cr = doc.querySelector(".cr");
+    var styles = [].slice.call(doc.querySelectorAll("style")).map(function (x) { return x.outerHTML; }).join(""), cr = doc.querySelector(".cr");
     var filter = cr && cr.querySelector("svg"), header = cr && cr.querySelector("header.top"), footer = cr && cr.querySelector("footer");
     if (header) {
       header.querySelectorAll('a[href^="#"]').forEach(function (a) { a.setAttribute("href", "/" + a.getAttribute("href")); });
@@ -49,7 +65,7 @@
       var me = header.querySelector("a.nav-play"); if (me) me.setAttribute("aria-current", "page");
     }
     if (footer) footer.querySelectorAll('a[href="#cr-top"]').forEach(function (a) { a.setAttribute("href", "#cr-top"); });
-    page.innerHTML = (style ? style.outerHTML : "") +
+    page.innerHTML = styles +
       '<div class="cr" id="cr-top">' + (filter ? filter.outerHTML : "") + (header ? header.outerHTML : "") +
       '<section class="hero pt-hero" aria-labelledby="pt-h1"><div class="wrap"><p class="label">' + LOCK + 'Private · Playtest</p>' +
       '<h1 id="pt-h1">Playtest</h1><p class="pt-intro">Games and prototypes in active playtesting. Pick one, play it, then tell me what worked and what didn’t.</p></div></section>' +
