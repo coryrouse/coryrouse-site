@@ -1,61 +1,24 @@
-<!-- coryrouse.com/playtest loader: paste into ONE Squarespace code block, ONCE.
-     It reads playtest/games.json from GitHub and shows every game listed there.
-     To add a game: put its .html file in /playtest, add an entry to games.json. Live in about 5 minutes. -->
-<div id="pt-root"><p class="pt-note">Loading games…</p></div>
-<style>
-#pt-root{--ink:#1F2A44;--mute:#5b6478;--line:#e3e6ee;--accent:#2B4C9B;max-width:1000px;margin:0 auto;font:16px/1.5 system-ui,sans-serif;color:var(--ink)}
-#pt-root *{box-sizing:border-box}
-#pt-root .pt-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-#pt-root .pt-card{display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
-#pt-root .pt-card:hover,#pt-root .pt-card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 22px rgba(31,42,68,.14)}
-#pt-root .pt-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#pt-root .pt-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;image-rendering:pixelated;background:#000;display:block}
-#pt-root .pt-body{padding:14px 16px 16px}
-#pt-root .pt-status{font-size:13px;font-weight:600;color:var(--accent);margin:0}
-#pt-root h3{font-size:21px;margin:2px 0 6px;line-height:1.2}
-#pt-root .pt-body p{margin:0 0 10px;color:var(--mute);font-size:15px}
-#pt-root .pt-tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
-#pt-root .pt-tags li{font-size:13px;background:#f1f3f8;border-radius:20px;padding:2px 10px}
-#pt-root .pt-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start;max-width:440px;margin:0 auto 12px}
-#pt-root .pt-btn{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-#pt-root .pt-frame{display:block;width:100%;max-width:440px;margin:0 auto;border:0;border-radius:12px;background:#000}
-#pt-root .pt-title{font-size:22px;margin:0;flex-basis:100%}
-#pt-root .pt-note{text-align:center;color:var(--mute);font-size:14px;margin:10px auto}
-</style>
+<!-- coryrouse.com/playtest loader: paste into ONE Squarespace code block on the password-protected /playtest page, ONCE.
+     It pulls playtest/playtest-page.html from GitHub, which styles the page like the homepage and lists the games in games.json.
+     To add a game: put its .html file in /playtest and add an entry to games.json. Live in about 5 minutes. -->
+<div id="pt-shell"><p style="text-align:center;font:15px system-ui,sans-serif;color:#4E5568;padding:40px">Loading the playtest…</p></div>
 <script>
 (function () {
-  var BASE = "https://raw.githubusercontent.com/coryrouse/coryrouse-site/main/playtest/";
-  var FEEDBACK = "cory.rouse@gmail.com";
-  var root = document.getElementById("pt-root"), games = [];
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function get(path, type) { return fetch(BASE + path, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return type === "json" ? r.json() : r.text(); }); }
-  function list() {
-    root.innerHTML = '<div class="pt-grid">' + games.map(function (g) {
-      return '<button type="button" class="pt-card" data-id="' + esc(g.id) + '">' +
-        (g.thumb ? '<img class="pt-thumb" alt="" src="' + esc(BASE + g.thumb) + '">' : '') +
-        '<div class="pt-body"><p class="pt-status">' + esc(g.status || "Playtesting") + '</p><h3>' + esc(g.title) + '</h3><p>' + esc(g.blurb) + '</p>' +
-        '<ul class="pt-tags">' + (g.tags || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></div></button>';
-    }).join("") + '</div>';
-    root.querySelectorAll(".pt-card").forEach(function (b) { b.addEventListener("click", function () { location.hash = "play-" + b.dataset.id; }); });
-  }
-  function play(g) {
-    var mail = "mailto:" + FEEDBACK + "?subject=" + encodeURIComponent("Playtest feedback: " + g.title);
-    root.innerHTML = '<div class="pt-bar"><h3 class="pt-title">' + esc(g.title) + '</h3><button type="button" class="pt-btn" id="pt-back">← All games</button>' +
-      '<button type="button" class="pt-btn" id="pt-full">Full screen</button><a class="pt-btn" href="' + esc(mail) + '">Send feedback</a></div>' +
-      '<iframe class="pt-frame" id="pt-frame" title="' + esc(g.title) + '" allow="fullscreen; autoplay" style="aspect-ratio:' + esc(g.aspect || "16/9") + '"></iframe>' +
-      '<p class="pt-note">Tap the game to start. Turn sound on for the music. Feedback goes to ' + esc(FEEDBACK) + '.</p>';
-    var f = document.getElementById("pt-frame");
-    document.getElementById("pt-back").onclick = function () { history.pushState("", "", location.pathname + location.search); route(); };
-    document.getElementById("pt-full").onclick = function () { try { (f.requestFullscreen || f.webkitRequestFullscreen).call(f); } catch (e) {} };
-    get(g.file).then(function (html) { f.srcdoc = html; }).catch(function () { f.srcdoc = "<p style='color:#fff;font:16px sans-serif;padding:20px'>This game couldn't load. Please refresh.</p>"; });
-    root.scrollIntoView({ block: "start" });
-  }
-  function route() {
-    var m = location.hash.match(/^#play-(.+)$/), g = m && games.filter(function (x) { return x.id === m[1]; })[0];
-    if (g) play(g); else list();
-  }
-  window.addEventListener("hashchange", route);
-  get("games.json", "json").then(function (d) { games = d; route(); })
-    .catch(function () { root.innerHTML = '<p class="pt-note">The games couldn\'t load. Please refresh the page.</p>'; });
+  var SRC = "https://raw.githubusercontent.com/coryrouse/coryrouse-site/main/playtest/playtest-page.html";
+  var root = document.getElementById("pt-shell");
+  fetch(SRC, { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (html) {
+      var t = document.createElement("template");
+      t.innerHTML = html;
+      root.innerHTML = "";
+      root.appendChild(t.content);
+      root.querySelectorAll("script").forEach(function (old) {
+        var s = document.createElement("script");
+        s.textContent = old.textContent;
+        old.parentNode.replaceChild(s, old);
+      });
+    })
+    .catch(function () { root.innerHTML = '<p style="text-align:center;font:15px system-ui,sans-serif;padding:40px">The playtest couldn\'t load. Please refresh the page.</p>'; });
 })();
 </script>
