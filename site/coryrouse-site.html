@@ -907,8 +907,8 @@ root.querySelectorAll('.cutout').forEach(function(c){io.observe(c)});
 <script>
 (function(){
 var r=document.querySelector('.cr .reel');if(r){var t=r.querySelector('.reel-track'),sl=[].slice.call(t.children),pv=r.querySelector('.reel-prev'),nx=r.querySelector('.reel-next'),n=r.querySelector('.reel-n'),cur=0;
-function set(i){cur=i;n.textContent=i+1;pv.disabled=i===0;nx.disabled=i===sl.length-1;sl.forEach(function(s,k){s.classList.toggle('is-on',k===i);s.setAttribute('aria-hidden',k!==i)})}
-function go(i){i=Math.max(0,Math.min(sl.length-1,i));t.scrollTo({left:sl[i].offsetLeft-t.offsetLeft,behavior:'smooth'})}
+function set(i){cur=i;n.textContent=i+1;pv.disabled=false;nx.disabled=false;sl.forEach(function(s,k){s.classList.toggle('is-on',k===i);s.setAttribute('aria-hidden',k!==i)})}
+function go(i){i=(i+sl.length)%sl.length;t.scrollTo({left:sl[i].offsetLeft-t.offsetLeft,behavior:'smooth'})}
 pv.addEventListener('click',function(){go(cur-1)});nx.addEventListener('click',function(){go(cur+1)});
 t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
 var tm;t.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){set(Math.round(t.scrollLeft/t.clientWidth))},60)},{passive:true});set(0)}
