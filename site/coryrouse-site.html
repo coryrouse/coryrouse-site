@@ -697,6 +697,10 @@ section.page-section:has(.cr) .fluid-engine{display:block!important} section.pag
 .cr .reel .reel-btn:hover:not([disabled]),.cr .reel .reel-btn:focus-visible{background:#E9B949!important;color:#141B2E!important}
 @media(max-width:740px){.cr .reel .reel-btn{width:46px;height:46px}}
 .cr .reel-pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cr .reel-pics figure{margin:0}.cr .reel-pics img{display:block;width:100%!important;height:auto!important;aspect-ratio:4/3!important;object-fit:cover!important;border-radius:8px;position:static!important;transform:none!important}.cr .reel-pics figcaption{font-size:12px;color:#C9D0E0;margin-top:5px}
+.cr .bridge-photo .bridge-q-over{position:absolute;left:0;right:0;bottom:0;margin:0;max-width:none;padding:48px 24px 16px;font-size:clamp(16px,1.9vw,24px);color:#fff;font-style:italic;text-shadow:0 2px 10px rgba(0,0,0,.6);background:linear-gradient(180deg,rgba(20,27,46,0) 0%,rgba(20,27,46,.85) 100%);border-radius:0 0 10px 10px}
+.cr .bridge-photo:has(.bridge-q-over) figcaption{margin-top:10px}
+.cr .bridge-photo{position:relative}
+.cr .bridge-photo figcaption{position:static}
 @media(max-width:740px){.cr .hero h1{font-size:clamp(40px,12vw,56px)!important}}
 </style>
 <header class="wrap top">
@@ -749,8 +753,7 @@ section.page-section:has(.cr) .fluid-engine{display:block!important} section.pag
 
 </div></section>
 <div class="bridge-band" role="region" aria-label="From living characters to living worlds"><div class="bridge-sky" aria-hidden="true"></div><div class="wrap">
-<p class="bridge-q">What happens when we have multiple living characters?</p>
-<figure class="bridge-photo"><img src="https://images.squarespace-cdn.com/content/56a416430e4c11b9a8d22cf0/978f3544-2fad-4345-9e82-60cb37d5f672/cory+starcruiser+banner.jpeg?content-type=image%2Fjpeg" width="1400" height="349" loading="lazy" decoding="async" alt="Cory Rouse, arms crossed, on the bridge of Star Wars: Galactic Starcruiser"><figcaption>On the bridge of Star Wars: Galactic Starcruiser</figcaption></figure>
+<figure class="bridge-photo"><div style="position:relative"><img src="https://images.squarespace-cdn.com/content/56a416430e4c11b9a8d22cf0/978f3544-2fad-4345-9e82-60cb37d5f672/cory+starcruiser+banner.jpeg?content-type=image%2Fjpeg" width="1400" height="349" loading="lazy" decoding="async" alt="Cory Rouse, arms crossed, on the bridge of Star Wars: Galactic Starcruiser"><p class="bridge-q bridge-q-over">What happens when we have multiple living characters?</p></div><figcaption>On the bridge of Star Wars: Galactic Starcruiser</figcaption></figure>
 <p class="bridge-a">We have a living world.</p>
 <a class="bridge-arrow" href="#cr-work" aria-label="Continue to Living Worlds"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </div><svg class="bridge-horizon" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C140 30 260 95 420 72 C560 52 640 18 780 30 C930 44 1010 92 1160 80 C1280 70 1360 38 1440 48 L1440 120 L0 120 Z" fill="#CFE2DA"/><path d="M0 92 C180 70 330 104 520 90 C700 77 820 60 980 74 C1130 88 1290 96 1440 78 L1440 120 L0 120 Z" fill="#E4EEE9"/></svg></div>
