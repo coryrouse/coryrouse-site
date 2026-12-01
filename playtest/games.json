@@ -1,0 +1,12 @@
+[
+  {
+    "id": "chick-rush",
+    "title": "Chick Rush",
+    "blurb": "Be the chicken farmer at Lakota Ranch. Feed the hens, collect eggs and hatch as many chicks as you can in 3 minutes.",
+    "tags": ["Ages 6–12", "3 min", "Phone friendly"],
+    "status": "Playtesting",
+    "file": "chick-rush.html",
+    "thumb": "thumbs/chick-rush.png",
+    "aspect": "256/416"
+  }
+]

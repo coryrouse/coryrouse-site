@@ -17,5 +17,8 @@ No Squarespace step is needed unless the loader itself changes. To undo a change
 Replace the file at the existing Squarespace link (`/s/Cory_Rouse_Resume_Web-1.pdf`) so the link keeps working.
 
 ## Playtest games (coryrouse.com/playtest)
-- `playtest/chick-rush.html` — Chick Rush, the Lakota Ranch chicken-farming game (Phaser, NES style). **Editing this file updates the game on the playtest page** (live within about 5 minutes).
-- `playtest/chick-rush-embed.html` — the snippet pasted once into a code block on the private /playtest page; it loads the game file above.
+- `playtest/playtest-loader.html` — pasted ONCE into a code block on the private /playtest page. It reads the game list and shows a card for each game; tapping a card opens the game with Full screen and Send feedback buttons.
+- `playtest/games.json` — the game list. **Add an entry here to put a new game on the page** (id, title, blurb, tags, status, file, thumb, aspect).
+- `playtest/*.html` — the games themselves (e.g. `chick-rush.html`). Editing a game file updates it on the page within about 5 minutes.
+- `playtest/thumbs/` — card images (4:3).
+- Direct link to one game: coryrouse.com/playtest#play-<id>, e.g. #play-chick-rush.
