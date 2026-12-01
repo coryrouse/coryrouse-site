@@ -15,3 +15,7 @@ No Squarespace step is needed unless the loader itself changes. To undo a change
 
 ## How to update the website résumé
 Replace the file at the existing Squarespace link (`/s/Cory_Rouse_Resume_Web-1.pdf`) so the link keeps working.
+
+## Playtest games (coryrouse.com/playtest)
+- `playtest/chick-rush.html` — Chick Rush, the Lakota Ranch chicken-farming game (Phaser, NES style). **Editing this file updates the game on the playtest page** (live within about 5 minutes).
+- `playtest/chick-rush-embed.html` — the snippet pasted once into a code block on the private /playtest page; it loads the game file above.
