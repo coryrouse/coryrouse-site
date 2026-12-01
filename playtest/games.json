@@ -8,5 +8,15 @@
     "file": "chick-rush.html",
     "thumb": "thumbs/chick-rush.png",
     "aspect": "256/416"
+  },
+  {
+    "id": "graze-it",
+    "title": "Graze It!",
+    "blurb": "Send border collies Hank and Henry to move the Devon herd to the best grass, rest your pastures, and win the Cattle Show in 10 days.",
+    "tags": ["Ages 5–12", "3 min", "Phone friendly"],
+    "status": "Playtesting",
+    "file": "graze-it.html",
+    "thumb": "thumbs/graze-it.png",
+    "aspect": "256/240"
   }
 ]

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graze It! NES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#graze-it-nes{width:100vw;height:100vh;height:100dvh}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+</style>
+</head>
+<body>
+<div id="graze-it-nes"></div>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ================= TUNING (edit these to change the game) =================
+  var CFG = {
+    days: 10,
+    startWeight: 600,
+    maxGrass: 8,                 // grass height units per pasture
+    eat: { little: 3, big: 4 },  // grass units the herd eats per day
+    regrowBase: 0.2,             // regrowth per day = base + soil/regrowDiv
+    regrowDiv: 80,
+    gain: [-4, 1, 6, 12],        // lb per cow per day on BARE, SHORT, OK, TALL grass
+    happy: [-20, -12, 2, 10],    // happiness change on BARE, SHORT, OK, TALL
+    // Show ribbons: weight (lb) and ranch soil (0-100) needed
+    ribbons: {
+      big:    [{ place: '1ST', color: 'blue',  w: 705, s: 66 },
+               { place: '2ND', color: 'red',   w: 690, s: 60 },
+               { place: '3RD', color: 'white', w: 670, s: 52 }],
+      little: [{ place: '1ST', color: 'blue',  w: 690, s: 0 },
+               { place: '2ND', color: 'red',   w: 670, s: 0 },
+               { place: '3RD', color: 'white', w: 0,   s: 0 }]  // little ranchers always get a ribbon
+    },
+    start: [ // name, grass, soil
+      ['LR1', 6, 60], ['LR2', 8, 45], ['LR3', 5, 65],
+      ['LR6', 3, 40], ['LR8', 7, 70], ['LR9', 2, 35]
+    ]
+  };
+  var FACTS = [
+    'COWS HAVE A STOMACH WITH FOUR PARTS!',
+    'A COW SPENDS ABOUT 8 HOURS A DAY EATING.',
+    'GRASS ROOTS GROW DEEPER WHEN YOU LET THE GRASS REST.',
+    'BORDER COLLIES HERD WITH THEIR EYES, CALLED "THE EYE."',
+    'TAKE HALF, LEAVE HALF: LEFTOVER GRASS FEEDS THE SOIL.'
+  ];
+  // ==========================================================================
+
+  // Jeremy sprites (from Firefly art, cleaned to pixel size)
+  var JER = {"jer_idle_L": "data:image/png;base64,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", "jer_idle_S": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAAjCAYAAABy3+FcAAAD0UlEQVR42o2WTWgbVxDHf/tWW4cIhEgPTiVbTtqIQKEWQoeaFGElXopsH1p88imlH3FrgmkphWB6aHsIubb00GDoBz0Ek0PpJZEosi1HqfHFqLLaQrGLa8m2okNgMVjFLLvbw3qfJUtWM5d9zMz7v//Mm5m3CqeIUFVmpt51EpEq8wuCyRGb67MZpZNvR6VA4Yc7aSeg9RAbTkr9zdlFHuYetO3xdQKZmb7hJPXLbfrJEZtsTsHGOR3kw+kpafUbJiul1RbngNZDWh9zotEwAF/PfYttWYqk9uOdUafZuTmM1lgVsB0KuRwA12czig9gTB93AprGvnkIwL55yM3ZRSZH7DaM+QVBNBomEXHXQlURntEDAFir9EtGa5V+AlqPXAMkIlUAHuYeYFuWC1Kst56YiFT5YMhEH4hz+1oYfSCOMBrcvhaWPrfuHd+uD6BWzii37o0S7xWOF4IdPNsxJdmlLNklsC1L6VonXp6m0hr6QJzF0q8S+M1Pfm7b5zsNYHLERhgNFg0XYOHpBTZWdzserJys1JnpG04iUiWg9bg6o8HdVQ0Arz6++mZOaQPx+uSjdy7LQjsIapSWCwijgR08K78AseEkX373lwQTALZlOR+/9zJ+wwTgIKjhN0xiw0kMv4owGm0hfzrxIuDWvziqVrnZk4OghhCqDMvwq9JWWi54beKGLFTVSeq6DKO0XMBvmPgNk+JSXrIJaD1ciQ1JoJXSqiw6kb6aRghVGuaybkj/njvT0ngeQPxqiiuxIfbNQ7zD3ZzYFrZtsW8eyn6xbatj/Xh6rwXG9HFHRKNhhFDxGybzC0Lmo7RcaOtkT9+cu2g0fMzkIKi19FBsOCnDbJaTwIlI9biLm8XLfnNI3uke642NXWlTnw+e/7xP26G+XWHvicOhr4+L5w6ob1c4f2EAgPp2hZeCIcwzKr/lH/HHzt/8vqXQp+2w8k8IX7FuN80Swf3HVe4/hnivgOyiPG0uW5DrYh3ivcczyFcrZ5SJS1847lUWmcuaFOs2z732ltxU3dwCoP/SRVfx0/d4Hb5W2UUIFHLbRdlsAKHBFN0kNJiS9bSxsXvUgCik9THHm3KvTrzdwmJvPU9oMCWZVDe36K0/8kakO6htHPkovfDKaMujsreep1bOKKHBVIu++RET3WhXN7eold2nc289f6pfV5C99TxCVdsS/L/PaGgw1eJsW1Ybu5OsOjKRV/mMthaQk0mtlTM8i4jTEtot2d5c7piTWjnjlnsHqf/5i7R99obF+7zuHDFVxMm/o26SXcoCcHdVI94rGNPHAfgPsGKcN/vOFz8AAAAASUVORK5CYII=", "jer_d1_L": "data:image/png;base64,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", "jer_d2_L": "data:image/png;base64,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"};
+
+  // Laurel (holding Rosie the calf) sprites
+  var LAU = {"lau_idle_L": "data:image/png;base64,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", "lau_idle_S": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAmCAYAAADN0BvRAAAEi0lEQVR42o2VX2xTdRTHP7ft1mWO8ecWcJ1d15oy1j+L6wZDCCQGTAggGMEsmoi8OV98MJGYvQwSRUOiDyQSHohx8EAImAxSUZeQKAZxYXTRtXVdQ7u7OiajF9fSkN1qe3249NK7FfG83Pv73XO+55zv+XMFFsnebRvwe92qKx1GWoDx2RyBpkZAe78UuytU6lsqD7XWeg5tNKsuey2s20Q3ELyTQP5dRmwXCXaKAGoliKkSYGePT3XZPfo5dSdBeExGWoDwmAzAHlejIWKh0vvIJ/vVsmFZeno2s9y0CoBzXw4itosMXkkJl2J3jRHs7PHpxuUoXHYPc+l7OpjYLhIek4lMZViSQkfNvG585PQwLruHC5MFBoYmSEhxhm+ECI/JjM/m8HUHq5Posnv4+ptfCDQ14nG2caijFujCni0A4N/5GoEdh1G4S1USy7nv370JAHu2gD1bIFu6r5+fqzcbSNQBfvt7BQDBTpEjp4cByJbuky3dN/CwWHSAy9du6hUJNDXy6clBnf1nOgKscawmIcXpPXhAqApw9PgJvdbBTpHx2RzDN0IawF9/Mpe+x8DQBMdOna/eB4/aWO2omcdZB9ICvNv3CiMjPwPwwcmb9B48gNW9RRg4/N5SgP6+XhUgEktyaKOZ8JhMyRM0eLO6t6AkrxOJJfWULZUfAbrcWxj86mN9gMr3lXp+jbPHfbB32wa1Ukm1tbB/93ouTBa4FTqr9YDXTSSWpDLiSCyppXD0+AkdQEleN3iMxJJ01MwD4KzT7qQFOHcjia87iHmfd6165w8J0ZLHsrKFX6//yJrVKzl/5iLU1CFkppnLK8zlFeKWtbRZF8j+A+qzLvxetyD09/Wq/S8HSEhxBoYmEDLTev5ljwChVI49rkbEdhGAwSspVFsLlu4GCQgAEB0N8+FL7qodF2hqJJTK4XNolXl7F4zmnZhG804APM42Ln70JilHkFAqh7Sg5RpK5QxA589cpLtBoqdns1aF6LUfhGOgvr6uljWO1fQ7V8HLWkQJKU5psoCUCDM+m0O1teBH8+x6NB8CwPP1Zr0K5Vk/+up6AAaGJjTFzDSqrYXoaFjXu3ztpmAC8LfauP2wyBsvuhEy0wiZaQaGJrgwWaBrz1t6+OV3f6tN70QTUF5RgrNOa6LIVAYhM23oi8hUhluhs6SLVi7F540b6fbDolBukHjDVtLFKExleNDlZkZWaHa6cTp3kAdcDVtJXT0lFIpVphFQ23a9T7NoZbnDpy2VdBSAZQ4vJgRKqHz72TtCQXm4dKUBBmOAGVlhRlYwLfFFdYBKyaajxK98TrNoffpKM2wZM5RQmZEVAOHRE4AH6dj/i2BxyIL5cUrl/KsAaFpqUYsg/v0XOsr8VJQS6hJHFuNODBKXFWZkrdsoKgYykcdIXT313yk0i9aqpK1/obPqvQHgu5EoyxxeVrT6lig+SMeq3hsAXNv7MJuFJ5asWFRxbe97MgcA0Vta/pUEVkbRlv+J+JN+LPu8a3WaI1MZfUZqrfWqw6zgb7UZNrc+zk+Txcbl9dff18u//l/ddtUXi7cAAAAASUVORK5CYII=", "lau_jump_L": "data:image/png;base64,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"};
+
+  // NES-style palette
+  var C = {
+    k: '#000000', w: '#fcfcfc', g1: '#bcbcbc', g2: '#7c7c7c', r: '#a81000', dr: '#581000',
+    cr: '#fce0a8', tan: '#ac7c00', kh: '#fca044', bl: '#0058f8', lb: '#3cbcfc', gd: '#f8b800',
+    ye: '#f8d878', gr: '#00a800', dg: '#005800', lg: '#58d854', li: '#b8f818', dirt: '#c84c0c',
+    br: '#7c0800', sk: '#fcd8a8', pk: '#f878f8', lane: '#e09858'
+  };
+  function hx(s) { return parseInt(s.slice(1), 16); }
+  var FONT = '"Press Start 2P", monospace';
+  function txt(scene, x, y, s, color, size, opts) {
+    var t = scene.add.text(x, y, s, Object.assign({ fontFamily: FONT, fontSize: (size || 8) + 'px', color: color || C.w }, opts || {}));
+    t.setResolution(1);
+    return t;
+  }
+
+  // ---------- pixel art (each char = one pixel; '.' = clear) ----------
+  var ART = {
+    cow0: ['..........C..C..', '..........DRRD..', 'DRRRRRRRRRRRRKR.', 'RRRRRRRRRRRRRRRC', 'RRRRRRRRRRRRRRCC', 'DRRRRRRRRRRRR...', '.RRRRRRRRRRRR...', '.RRRRRRRRRRRR...', '.RR.R.....R.RR..', '.RR.R.....R.RR..', '.KK.K.....K.KK..'],
+    cow1: ['..........C..C..', '..........DRRD..', 'DRRRRRRRRRRRRKR.', 'RRRRRRRRRRRRRRRC', 'RRRRRRRRRRRRRRCC', 'DRRRRRRRRRRRR...', '.RRRRRRRRRRRR...', '.RRRRRRRRRRRR...', '.R.RR.....RR.R..', '.R.RR.....RR.R..', '.K.KK.....KK.K..'],
+    calf0: ['........C.C.', '........RRR.', 'DRRRRRRRRKR.', 'RRRRRRRRRRRC', '.RRRRRRRR...', '.R.R...R.R..', '.R.R...R.R..', '.K.K...K.K..'],
+    calf1: ['........C.C.', '........RRR.', 'DRRRRRRRRKR.', 'RRRRRRRRRRRC', '.RRRRRRRR...', '..RR...RR...', '..RR...RR...', '..KK...KK...'],
+    dog0: ['.........KK.', '........KKKK', 'K.......KWKK', 'KKKKKKKKKWWP', '.KKKKKKKWW..', '.KWKKKKKKW..', '.K.K...K.K..', '.W.W...W.W..'],
+    dog1: ['.........KK.', '........KKKK', '.K......KWKK', 'KKKKKKKKKWWP', '.KKKKKKKWW..', '.KWKKKKKKW..', '..KK...KK...', '..WW...WW...'],
+    jeremy: ['...TTTT...', '..TTTTTT..', 'TTTTTTTTTT', '...SSSS...', '...SKSK...', '...SSSS...', '..YYYYYY..', '.YYYYYYYY.', '.SYYYYYYS.', '.SYYYYYYS.', '..BBBBBB..', '..BBBBBB..', '..BB..BB..', '..BB..BB..', '..BB..BB..', '.OOO..OOO.'],
+    laurel: ['...HHHH...', '..HHHHHH..', '..HSSSSH..', '..HSKSKH..', '..HSSSSH..', '..HHSSHH..', '..LLLLLL..', '.LLLLLLLL.', '.SLLLLLLS.', '.SLLLLLLS.', '..BBBBBB..', '..BBBBBB..', '..BB..BB..', '..BB..BB..', '..BB..BB..', '.OOO..OOO.'],
+    heart: ['.RR.RR.', 'RRRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...'],
+    heartE: ['.GG.GG.', 'GGGGGGG', 'GGGGGGG', '.GGGGG.', '..GGG..', '...G...'],
+    faceH: ['..YYYY..', '.YYYYYY.', 'YYKYYKYY', 'YYYYYYYY', 'YKYYYYKY', 'YYKKKKYY', '.YYYYYY.', '..YYYY..'],
+    faceM: ['..YYYY..', '.YYYYYY.', 'YYKYYKYY', 'YYYYYYYY', 'YYYYYYYY', 'YYKKKKYY', '.YYYYYY.', '..YYYY..'],
+    faceS: ['..YYYY..', '.YYYYYY.', 'YKYYYYKY', 'YYKYYKYY', 'YYYYYYYY', 'YYKKKKYY', '.YKYYKY.', '..YYYY..'],
+    arrow: ['.YYYYY.', '.YYYYY.', '.YYYYY.', 'YYYYYYY', '.YYYYY.', '..YYY..', '...Y...'],
+    ribbon: ['...XXXXXX...', '..XXXXXXXX..', '.XXWWWWWWXX.', '.XXWWWWWWXX.', 'XXWW....WWXX', 'XXWW....WWXX', 'XXWW....WWXX', 'XXWW....WWXX', '.XXWWWWWWXX.', '.XXWWWWWWXX.', '..XXXXXXXX..', '...XXXXXX...', '...XX..XX...', '...XX..XX...', '..XXX..XXX..', '..XX....XX..', '.XX......XX.', '.X........X.']
+  };
+  var MAP = { C: C.cr, D: C.dr, R: C.r, K: C.k, W: C.w, P: C.pk, T: C.tan, S: C.sk, Y: C.kh, B: C.bl, O: C.br, H: C.ye, L: C.lb, G: C.g2 };
+
+  function makeTex(scene, key, rows, map) {
+    if (scene.textures.exists(key)) return;
+    var h = rows.length, w = rows[0].length;
+    var t = scene.textures.createCanvas(key, w, h);
+    var ctx = t.getContext();
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var ch = rows[y][x];
+      if (ch !== '.') { ctx.fillStyle = map[ch]; ctx.fillRect(x, y, 1, 1); }
+    }
+    t.refresh();
+  }
+
+  // ---------- chiptune sound ----------
+  var Sound = {
+    on: true, ctx: null,
+    init: function () {
+      if (this.ctx) return;
+      try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
+    },
+    tone: function (freq, dur, when, type, vol) {
+      if (!this.on || !this.ctx) return;
+      var t0 = this.ctx.currentTime + (when || 0);
+      var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type || 'square'; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(vol || 0.06, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    },
+    select: function () { this.tone(880, 0.06); this.tone(1320, 0.08, 0.06); },
+    bark: function () { this.tone(520, 0.07, 0, 'square', 0.08); this.tone(390, 0.09, 0.08, 'square', 0.08); this.tone(520, 0.07, 0.3, 'square', 0.08); this.tone(390, 0.09, 0.38, 'square', 0.08); },
+    good: function () { [523, 659, 784].forEach(function (f, i) { Sound.tone(f, 0.1, i * 0.08); }); },
+    bad: function () { this.tone(220, 0.15, 0, 'triangle', 0.1); this.tone(165, 0.25, 0.15, 'triangle', 0.1); },
+    fanfare: function () { [523, 523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { Sound.tone(f, 0.16, i * 0.14, 'square', 0.07); }); },
+    sad: function () { [392, 370, 349, 330].forEach(function (f, i) { Sound.tone(f, 0.25, i * 0.22, 'triangle', 0.1); }); }
+  };
+
+  // ---------- shared helpers ----------
+  function levelOf(g) { return g >= 6.5 ? 3 : g >= 3.5 ? 2 : g >= 0.5 ? 1 : 0; }
+  var LEVEL_NAME = ['BARE', 'SHORT', 'OK', 'TALL'];
+  var LEVEL_COLOR = [C.dirt, C.li, C.lg, C.gr];
+  function soilBlocks(s) { return Math.max(0, Math.min(4, Math.ceil(s / 25))); }
+
+  function button(scene, x, y, w, h, label, fill, cb, size) {
+    var g = scene.add.graphics();
+    g.fillStyle(hx(C.k), 1).fillRect(x + 2, y + 2, w, h);
+    g.fillStyle(hx(fill), 1).fillRect(x, y, w, h);
+    g.lineStyle(1, hx(C.w), 1).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    var t = txt(scene, x + w / 2, y + h / 2 + 1, label, C.w, size || 8).setOrigin(0.5);
+    var z = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true });
+    z.on('pointerdown', function () { Sound.init(); cb(); });
+    return { g: g, t: t, z: z };
+  }
+
+  // ================= BOOT =================
+  var Boot = new Phaser.Class({
+    Extends: Phaser.Scene,
+    initialize: function () { Phaser.Scene.call(this, { key: 'boot' }); },
+    preload: function () {
+      var s = this;
+      Object.keys(JER).forEach(function (k) { s.load.image(k, JER[k]); });
+      Object.keys(LAU).forEach(function (k) { s.load.image(k, LAU[k]); });
+    },
+    create: function () {
+      var s = this;
+      Object.keys(ART).forEach(function (k) {
+        if (k === 'ribbon') {
+          makeTex(s, 'ribbon-blue', ART.ribbon, { X: C.bl, W: C.lb });
+          makeTex(s, 'ribbon-red', ART.ribbon, { X: C.r, W: C.pk });
+          makeTex(s, 'ribbon-white', ART.ribbon, { X: C.g1, W: C.w });
+          makeTex(s, 'ribbon-none', ART.ribbon, { X: C.g2, W: C.g2 });
+        } else if (k.indexOf('face') === 0 || k === 'arrow') {
+          makeTex(s, k, ART[k], { Y: C.gd, K: C.k });
+        } else {
+          makeTex(s, k, ART[k], MAP);
+        }
+      });
+      this.scene.start('title');
+    }
+  });
+
+  // ================= TITLE =================
+  var Title = new Phaser.Class({
+    Extends: Phaser.Scene,
+    initialize: function () { Phaser.Scene.call(this, { key: 'title' }); },
+    create: function () {
+      var s = this;
+      s.add.rectangle(0, 0, 256, 240, hx(C.k)).setOrigin(0);
+      s.add.rectangle(0, 150, 256, 90, hx(C.gr)).setOrigin(0);
+      s.add.rectangle(0, 150, 256, 2, hx(C.dg)).setOrigin(0);
+      txt(s, 130, 42, 'GRAZE IT!', C.dr, 24).setOrigin(0.5);
+      txt(s, 128, 40, 'GRAZE IT!', C.gd, 24).setOrigin(0.5);
+      txt(s, 128, 70, 'LAKOTA RANCH', C.w, 8).setOrigin(0.5);
+      txt(s, 128, 84, 'THE GRAZING GAME', C.g1, 8).setOrigin(0.5);
+      var cows = [];
+      ['cow0', 'cow0', 'calf0'].forEach(function (k, i) {
+        var c = s.add.image(-30 - i * 26, i === 2 ? 186 : 180, k).setScale(2);
+        cows.push(c);
+        s.tweens.add({ targets: c, x: 290, duration: 9000, delay: i * 400, repeat: -1 });
+      });
+      var dog = s.add.image(-90, 192, 'dog0').setScale(2);
+      s.tweens.add({ targets: dog, x: 290, duration: 7000, delay: 2000, repeat: -1 });
+      var frame = 0;
+      s.time.addEvent({ delay: 220, loop: true, callback: function () {
+        frame ^= 1;
+        cows.forEach(function (c, i) { c.setTexture(i === 2 ? 'calf' + frame : 'cow' + frame); });
+        dog.setTexture('dog' + frame);
+      } });
+      var press = txt(s, 128, 120, 'TAP TO START', C.w, 8).setOrigin(0.5);
+      s.tweens.add({ targets: press, alpha: 0, duration: 450, yoyo: true, repeat: -1 });
+      txt(s, 128, 226, 'LAKOTA RANCH  VA', C.w, 8).setOrigin(0.5).setAlpha(0.8);
+      s.input.once('pointerdown', function () { Sound.init(); Sound.select(); s.scene.start('select'); });
+    }
+  });
+
+  // ================= SELECT (age + rancher) =================
+  var Select = new Phaser.Class({
+    Extends: Phaser.Scene,
+    initialize: function () { Phaser.Scene.call(this, { key: 'select' }); },
+    create: function () {
+      var s = this;
+      s.add.rectangle(0, 0, 256, 240, hx(C.k)).setOrigin(0);
+      s.mode = 'big';
+      txt(s, 128, 16, "WHO'S PLAYING?", C.gd, 8).setOrigin(0.5);
+      var little = button(s, 16, 30, 108, 34, 'LITTLE', C.g2, function () { s.setMode('little'); });
+      txt(s, 70, 54, 'AGES 5-7', C.ye, 8).setOrigin(0.5);
+      little.t.y = 41;
+      var big = button(s, 132, 30, 108, 34, 'BIG', C.g2, function () { s.setMode('big'); });
+      txt(s, 186, 54, 'AGES 8+', C.ye, 8).setOrigin(0.5);
+      big.t.y = 41;
+      s.modeBtns = { little: little, big: big };
+      s.cursorG = s.add.graphics();
+
+      txt(s, 128, 92, 'PICK YOUR RANCHER', C.gd, 8).setOrigin(0.5);
+      [['JEREMY', 'jeremy', 40], ['LAUREL', 'laurel', 148]].forEach(function (r) {
+        var bx = r[2], by = 104;
+        var g = s.add.graphics();
+        g.fillStyle(hx(C.dg), 1).fillRect(bx, by, 68, 90);
+        g.lineStyle(1, hx(C.w), 1).strokeRect(bx + 0.5, by + 0.5, 67, 89);
+        s.add.image(bx + 34, by + 70, r[1] === 'jeremy' ? 'jer_idle_L' : 'lau_idle_L').setOrigin(0.5, 1);
+        txt(s, bx + 34, by + 80, r[0], C.w, 8).setOrigin(0.5);
+        var z = s.add.zone(bx, by, 68, 90).setOrigin(0).setInteractive({ useHandCursor: true });
+        z.on('pointerdown', function () {
+          Sound.init(); Sound.select();
+          s.scene.start('game', { mode: s.mode, rancher: r[1], name: r[0] });
+        });
+      });
+      txt(s, 128, 214, 'TAP A RANCHER TO START', C.g1, 8).setOrigin(0.5);
+      s.setMode('big', true);
+    },
+    setMode: function (m, silent) {
+      this.mode = m;
+      if (!silent) Sound.select();
+      var g = this.cursorG; g.clear();
+      var x = m === 'little' ? 16 : 132;
+      g.lineStyle(2, hx(C.gd), 1).strokeRect(x - 2, 28, 112, 38);
+    }
+  });
+
+  // ================= GAME =================
+  var COLS = [6, 90, 174], ROWS = [30, 126], PW = 76, PH = 60, LANE_Y = 96, LANE_H = 26;
+  function pRect(i) { return { x: COLS[i % 3], y: ROWS[Math.floor(i / 3)], w: PW, h: PH }; }
+  function pCenter(i) { var r = pRect(i); return { x: r.x + r.w / 2, y: r.y + 30 }; }
+  // fixed tuft spots inside a pasture (relative)
+  var TUFTS = [[10, 16], [28, 22], [48, 14], [62, 26], [16, 34], [38, 38], [56, 40], [24, 12]];
+
+  var Game = new Phaser.Class({
+    Extends: Phaser.Scene,
+    initialize: function () { Phaser.Scene.call(this, { key: 'game' }); },
+    init: function (data) {
+      this.mode = data.mode || 'big';
+      this.rancherKey = data.rancher || 'jeremy';
+      this.rancherName = data.name || 'JEREMY';
+      this.state = {
+        day: 1, weight: CFG.startWeight, happy: 70, herd: 0,
+        pastures: CFG.start.map(function (p) { return { name: p[0], grass: p[1], soil: p[2] }; }),
+        log: []
+      };
+      this.busy = false;
+    },
+    create: function () {
+      var s = this;
+      s.add.rectangle(0, 0, 256, 240, hx(C.k)).setOrigin(0);
+      s.add.rectangle(0, 26, 256, 164, hx(C.dg)).setOrigin(0);
+      // lane
+      s.add.rectangle(0, LANE_Y, 256, LANE_H, hx(C.lane)).setOrigin(0);
+      s.add.rectangle(0, LANE_Y, 256, 1, hx(C.tan)).setOrigin(0);
+      s.add.rectangle(0, LANE_Y + LANE_H - 1, 256, 1, hx(C.tan)).setOrigin(0);
+      s.mapG = s.add.graphics();
+      // pasture labels and tap zones
+      s.labels = s.state.pastures.map(function (p, i) {
+        var r = pRect(i);
+        var name = txt(s, r.x + 3, r.y + 3, p.name, C.w, 8);
+        var status = txt(s, r.x + 3, r.y + r.h - 9, '', C.w, 8);
+        var z = s.add.zone(r.x, r.y, r.w, r.h).setOrigin(0).setInteractive({ useHandCursor: true });
+        z.on('pointerdown', function () { Sound.init(); s.act(i); });
+        return { name: name, status: status };
+      });
+      // HUD
+      s.hud = {
+        day: txt(s, 4, 4, '', C.w), wt: txt(s, 92, 4, '', C.gd), soil: txt(s, 172, 4, '', C.kh),
+        herd: txt(s, 4, 15, '', C.lg), happyLbl: txt(s, 120, 15, 'HAPPY', C.w)
+      };
+      s.face = s.add.image(170, 18, 'faceH').setOrigin(0, 0.5);
+      s.happyG = s.add.graphics();
+      // rancher and dogs on the lane
+      s.rancher = (s.rancherKey === 'jeremy'
+        ? s.add.image(12, LANE_Y + LANE_H + 2, 'jer_idle_S')
+        : s.add.image(12, LANE_Y + LANE_H + 2, 'lau_idle_S')).setOrigin(0.5, 1).setDepth(5);
+      s.dogs = [s.add.image(36, LANE_Y + 15, 'dog0').setScale(2).setDepth(6), s.add.image(62, LANE_Y + 15, 'dog0').setScale(2).setDepth(6)];
+      s.dogHome = [{ x: 36, y: LANE_Y + 15 }, { x: 62, y: LANE_Y + 15 }];
+      // herd
+      s.herd = [s.add.image(0, 0, 'cow0').setScale(2).setDepth(4), s.add.image(0, 0, 'cow0').setScale(2).setDepth(4), s.add.image(0, 0, 'calf0').setScale(2).setDepth(4)];
+      s.placeHerd(s.state.herd);
+      s.walking = false; s.frame = 0;
+      s.time.addEvent({ delay: 180, loop: true, callback: function () {
+        s.frame ^= 1;
+        if (s.walking) {
+          s.herd.forEach(function (c, i) { c.setTexture(i === 2 ? 'calf' + s.frame : 'cow' + s.frame); });
+        }
+        if (s.dogsRunning) s.dogs.forEach(function (d) { d.setTexture('dog' + s.frame); });
+      } });
+      // grazing bob
+      s.herd.forEach(function (c, i) { s.tweens.add({ targets: c, angle: { from: 0, to: 6 }, duration: 600 + i * 120, yoyo: true, repeat: -1 }); });
+      // stay button on the lane
+      s.stayBtn = button(s, 196, LANE_Y + 5, 56, 16, 'STAY', C.r, function () { s.act(s.state.herd); });
+      // sound toggle
+      s.soundTxt = txt(s, 252, 15, 'SND', C.lg).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+      s.soundTxt.on('pointerdown', function () { Sound.on = !Sound.on; s.soundTxt.setColor(Sound.on ? C.lg : C.g2); });
+      // dialog box
+      var dg = s.add.graphics();
+      dg.fillStyle(hx(C.k), 1).fillRect(0, 190, 256, 50);
+      dg.lineStyle(2, hx(C.w), 1).strokeRect(4, 193, 248, 43);
+      s.msg = txt(s, 10, 199, '', C.w, 8, { wordWrap: { width: 236 }, lineSpacing: 3 });
+      // bubble
+      s.bubble = txt(s, 4, LANE_Y - 18, '', C.k, 8, { backgroundColor: C.w, padding: { x: 2, y: 1 } }).setDepth(10).setVisible(false);
+      // hint arrow (little ranchers)
+      s.arrow = s.add.image(0, 0, 'arrow').setDepth(9).setVisible(false);
+      s.tweens.add({ targets: s.arrow, y: '+=4', duration: 300, yoyo: true, repeat: -1 });
+      s.hearts = s.add.container(0, 0).setDepth(11);
+
+      s.draw();
+      s.say('DAY 1! TAP A PASTURE AND HANK AND HENRY WILL MOVE THE HERD THERE.');
+    },
+
+    say: function (m) {
+      var s = this; s.msg.setText('');
+      if (s.typer) s.typer.remove();
+      var i = 0;
+      s.typer = s.time.addEvent({ delay: 18, repeat: m.length - 1, callback: function () { i++; s.msg.setText(m.slice(0, i)); } });
+    },
+    bubbleSay: function (m, ms) {
+      var s = this; s.bubble.setText(m).setVisible(true);
+      s.time.delayedCall(ms || 1200, function () { s.bubble.setVisible(false); });
+    },
+
+    placeHerd: function (i) {
+      var c = pCenter(i);
+      var off = [[-16, -6], [14, 6], [-12, 10]];
+      this.herd.forEach(function (h, k) { h.setPosition(c.x + off[k][0], c.y + off[k][1]); h.setFlipX(false); });
+    },
+
+    draw: function () {
+      var s = this, st = s.state, g = s.mapG;
+      g.clear();
+      st.pastures.forEach(function (p, i) {
+        var r = pRect(i), L = levelOf(p.grass);
+        g.fillStyle(hx(LEVEL_COLOR[L]), 1).fillRect(r.x, r.y, r.w, r.h);
+        // tufts
+        var n = Math.round(p.grass);
+        for (var k = 0; k < n && k < TUFTS.length; k++) {
+          var tx = r.x + TUFTS[k][0], ty = r.y + TUFTS[k][1];
+          g.fillStyle(hx(C.dg), 1).fillRect(tx, ty + 2, 1, 3).fillRect(tx + 2, ty, 1, 5).fillRect(tx + 4, ty + 2, 1, 3);
+        }
+        // bottom strip: status + soil bar
+        g.fillStyle(hx(C.k), 0.75).fillRect(r.x, r.y + r.h - 11, r.w, 11);
+        var blocks = soilBlocks(p.soil);
+        for (var b = 0; b < 4; b++) {
+          g.fillStyle(hx(b < blocks ? C.kh : C.br), 1).fillRect(r.x + r.w - 24 + b * 6, r.y + r.h - 9, 5, 7);
+        }
+        // fence
+        var herdHere = i === st.herd;
+        if (herdHere) {
+          g.lineStyle(2, hx(C.gd), 1).strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+        } else {
+          g.fillStyle(hx(C.br), 1);
+          for (var fx = r.x; fx < r.x + r.w; fx += 4) { g.fillRect(fx, r.y, 2, 1); g.fillRect(fx, r.y + r.h - 1, 2, 1); }
+          for (var fy = r.y; fy < r.y + r.h; fy += 4) { g.fillRect(r.x, fy, 1, 2); g.fillRect(r.x + r.w - 1, fy, 1, 2); }
+        }
+        s.labels[i].status.setText(herdHere ? 'HERD' : LEVEL_NAME[L]);
+        s.labels[i].status.setColor(herdHere ? C.gd : (L === 0 ? C.dirt : C.w));
+      });
+      // HUD
+      var soil = s.ranchSoil();
+      s.hud.day.setText('DAY ' + Math.min(st.day, CFG.days) + '/' + CFG.days);
+      s.hud.wt.setText(st.weight + 'LB');
+      s.hud.soil.setText(s.mode === 'little' ? '' : 'SOIL ' + soil);
+      s.hud.herd.setText('HERD ' + st.pastures[st.herd].name);
+      s.face.setTexture(st.happy >= 60 ? 'faceH' : st.happy >= 30 ? 'faceM' : 'faceS');
+      var hg = s.happyG; hg.clear();
+      for (var k = 0; k < 5; k++) { hg.fillStyle(hx(k < Math.round(st.happy / 20) ? C.r : C.g2), 1).fillRect(182 + k * 7, 14, 5, 7); }
+      // little ranchers: arrow over the tallest grass
+      if (s.mode === 'little' && !s.busy) {
+        var best = s.bestPasture();
+        var c = pRect(best);
+        s.arrow.setPosition(c.x + c.w / 2, c.y + 10).setVisible(true).setScale(2);
+      } else s.arrow.setVisible(false);
+    },
+
+    ranchSoil: function () {
+      var ps = this.state.pastures;
+      return Math.round(ps.reduce(function (a, p) { return a + p.soil; }, 0) / ps.length);
+    },
+    bestPasture: function () {
+      var ps = this.state.pastures, best = 0;
+      ps.forEach(function (p, i) { if (p.grass + p.soil / 1000 > ps[best].grass + ps[best].soil / 1000) best = i; });
+      return best;
+    },
+
+    act: function (target) {
+      var s = this, st = s.state;
+      if (s.busy || st.day > CFG.days) return;
+      s.busy = true; s.arrow.setVisible(false); s.hearts.removeAll(true);
+      var moving = target !== st.herd;
+      if (moving) {
+        Sound.bark();
+        s.bubbleSay('AWAY TO ME!', 1100);
+        s.say('HANK AND HENRY ARE BRINGING THE HERD TO ' + st.pastures[target].name + '...');
+        s.moveHerd(st.herd, target, function () { s.resolve(target); });
+      } else {
+        s.say('THE HERD STAYS IN ' + st.pastures[target].name + ' ANOTHER DAY...');
+        s.time.delayedCall(700, function () { s.resolve(target); });
+      }
+    },
+
+    moveHerd: function (from, to, done) {
+      var s = this, a = pCenter(from), b = pCenter(to);
+      var off = [[-16, -6], [14, 6], [-12, 10]];
+      var laneMid = LANE_Y + LANE_H / 2;
+      s.walking = true; s.dogsRunning = true;
+      // dogs run out to the herd, then follow it
+      s.dogs.forEach(function (d, k) {
+        d.setFlipX(a.x < d.x);
+        s.tweens.chain({ targets: d, tweens: [
+          { x: a.x - 30 + k * 14, y: laneMid + 3, duration: 350 },
+          { x: b.x - 34 + k * 14, y: laneMid + 3, duration: Math.max(300, Math.abs(b.x - a.x) * 6) + 150 },
+          { x: s.dogHome[k].x, y: s.dogHome[k].y, duration: 500, delay: 500, onStart: function () { d.setFlipX(true); } }
+        ], onComplete: function () { d.setFlipX(false); if (k === 1) s.dogsRunning = false; } });
+      });
+      s.herd.forEach(function (c, k) {
+        var dir = b.x < a.x;
+        c.setFlipX(dir);
+        s.tweens.chain({ targets: c, tweens: [
+          { x: a.x + off[k][0] / 2, y: laneMid - 4 + k * 3, duration: 300, delay: 200 + k * 80 },
+          { x: b.x + off[k][0] / 2, y: laneMid - 4 + k * 3, duration: Math.max(300, Math.abs(b.x - a.x) * 6) },
+          { x: b.x + off[k][0], y: b.y + off[k][1], duration: 300 }
+        ], onComplete: function () {
+          c.setFlipX(false);
+          if (k === 2) { s.walking = false; s.herd.forEach(function (h, j) { h.setTexture(j === 2 ? 'calf0' : 'cow0'); }); done(); }
+        } });
+      });
+    },
+
+    resolve: function (t) {
+      var s = this, st = s.state, ps = st.pastures, p = ps[t];
+      var eat = CFG.eat[s.mode];
+      // hearts: how close to the tallest grass on the ranch
+      var maxG = Math.max.apply(null, ps.map(function (q) { return q.grass; }));
+      var L = levelOf(p.grass);
+      var hearts = p.grass >= maxG - 0.5 ? 4 : L === 3 ? 3 : L === 2 ? 2 : L === 1 ? 1 : 0;
+      var before = st.weight;
+      st.weight += CFG.gain[L];
+      st.happy = Math.max(0, Math.min(100, st.happy + CFG.happy[L]));
+      // graze
+      p.grass = Math.max(0, p.grass - eat);
+      if (p.grass >= 3) p.soil += 2; else if (p.grass >= 1) p.soil -= 5; else p.soil -= 12;
+      // the rest of the ranch regrows
+      ps.forEach(function (q, i) {
+        if (i !== t) { q.grass = Math.min(CFG.maxGrass, q.grass + CFG.regrowBase + q.soil / CFG.regrowDiv); q.soil += q.grass >= 6 ? 2.5 : 1.5; }
+        q.soil = Math.max(0, Math.min(100, q.soil));
+      });
+      st.herd = t;
+      st.log.push({ day: st.day, pasture: p.name, level: L });
+      st.day++;
+      // feedback
+      s.showHearts(t, hearts);
+      var gained = st.weight - before;
+      var lines = [
+        'BARE DIRT! NO FOOD FOR THE HERD, AND THE SOIL GETS HURT.',
+        'SHORT GRASS. THE COWS ARE GRUMPY. FIND TALLER GRASS!',
+        'GOOD GRASS. +' + gained + ' LB. TALLER GRASS GROWS BIGGER COWS.',
+        'GREAT PICK! TALL GRASS. +' + gained + ' LB!'
+      ];
+      var m = lines[L];
+      if (L >= 2 && p.grass < 3) m += ' ' + p.name + ' IS GETTING SHORT. MOVE SOON!';
+      if (L <= 1) Sound.bad(); else Sound.good();
+      s.bubbleSay("THAT'LL DO.", 1000);
+      s.draw();
+      s.say(m);
+      s.time.delayedCall(900, function () {
+        s.busy = false;
+        if (st.day > CFG.days) {
+          s.stayBtn.t.setText('SHOW!');
+          s.say(m + ' TIME FOR THE CATTLE SHOW!');
+          s.time.delayedCall(1800, function () {
+            s.scene.start('show', { mode: s.mode, rancher: s.rancherKey, name: s.rancherName, weight: st.weight, soil: s.ranchSoil(), happy: st.happy });
+          });
+        } else {
+          s.draw();
+          if (st.day === CFG.days) s.stayBtn.t.setText('STAY');
+        }
+      });
+    },
+
+    showHearts: function (i, n) {
+      var s = this, r = pRect(i);
+      s.hearts.removeAll(true);
+      for (var k = 0; k < 4; k++) {
+        var h = s.add.image(r.x + r.w / 2 - 15 + k * 10, r.y + 4, k < n ? 'heart' : 'heartE');
+        s.hearts.add(h);
+      }
+      s.hearts.setAlpha(1);
+      s.tweens.add({ targets: s.hearts, alpha: 0, delay: 1600, duration: 400 });
+    }
+  });
+
+  // ================= SHOW =================
+  var Show = new Phaser.Class({
+    Extends: Phaser.Scene,
+    initialize: function () { Phaser.Scene.call(this, { key: 'show' }); },
+    init: function (d) { this.d = d; },
+    create: function () {
+      var s = this, d = s.d;
+      s.add.rectangle(0, 0, 256, 240, hx(C.k)).setOrigin(0);
+      // banner + crowd
+      s.add.rectangle(0, 0, 256, 16, hx(C.r)).setOrigin(0);
+      txt(s, 128, 5, 'LAKOTA CATTLE SHOW', C.gd, 8).setOrigin(0.5, 0);
+      var crowdCols = [C.r, C.bl, C.gd, C.lg, C.pk, C.w, C.kh, C.lb];
+      var cg = s.add.graphics();
+      for (var row = 0; row < 4; row++) for (var col = 0; col < 32; col++) {
+        var cc = crowdCols[(row * 7 + col * 3) % crowdCols.length];
+        cg.fillStyle(hx(C.sk), 1).fillRect(col * 8 + 2, 20 + row * 10, 4, 3);
+        cg.fillStyle(hx(cc), 1).fillRect(col * 8 + 1, 23 + row * 10, 6, 5);
+      }
+      // arena
+      s.add.rectangle(0, 58, 256, 60, hx(C.tan)).setOrigin(0);
+      var fg = s.add.graphics(); fg.fillStyle(hx(C.w), 1).fillRect(0, 58, 256, 2);
+      for (var fx = 4; fx < 256; fx += 24) fg.fillRect(fx, 52, 2, 8);
+      fg.fillRect(0, 54, 256, 1);
+      var isJer = d.rancher === 'jeremy';
+      var rancher = s.add.image(20, 117, isJer ? 'jer_idle_L' : 'lau_idle_L').setOrigin(0.5, 1);
+      s.add.image(50, 108, 'dog0').setScale(1.5); s.add.image(70, 108, 'dog0').setScale(1.5);
+      var cowScale = Math.min(2.6, 1.4 + Math.max(0, (d.weight - 600)) / 100);
+      s.add.image(108, 92, 'cow0').setScale(cowScale);
+      s.add.image(162, 92, 'cow0').setScale(cowScale);
+      s.add.image(204, 102, 'calf0').setScale(cowScale * 0.9);
+
+      // result
+      var tiers = CFG.ribbons[d.mode], won = null;
+      for (var i = 0; i < tiers.length; i++) { if (d.weight >= tiers[i].w && d.soil >= tiers[i].s) { won = tiers[i]; break; } }
+      var rib = s.add.image(238, 86, 'ribbon-' + (won ? won.color : 'none')).setScale(1.5);
+      s.tweens.add({ targets: rib, angle: { from: -8, to: 8 }, duration: 500, yoyo: true, repeat: -1 });
+      if (won && won.place === '1ST' && isJer) {
+        // 1st place: Jeremy dances!
+        Sound.fanfare();
+        var step = 0;
+        s.time.addEvent({ delay: 260, loop: true, callback: function () {
+          step++;
+          rancher.setTexture(step % 2 ? 'jer_d1_L' : 'jer_d2_L');
+          rancher.y = step % 4 === 1 ? 113 : 117;
+        } });
+        s.time.addEvent({ delay: 2400, loop: true, callback: function () { Sound.fanfare(); } , repeat: 1 });
+        s.confetti();
+      } else if (won && won.place === '1ST') {
+        // 1st place: Laurel and Rosie jump for joy!
+        Sound.fanfare();
+        var jump = function () {
+          rancher.setTexture('lau_jump_L');
+          Sound.tone(660, 0.08); Sound.tone(990, 0.1, 0.08);
+          s.tweens.add({ targets: rancher, y: 92, duration: 260, ease: 'Quad.easeOut', yoyo: true, hold: 120,
+            onComplete: function () { rancher.setTexture('lau_idle_L'); rancher.y = 117; s.dust(20, 117); } });
+        };
+        jump(); s.time.addEvent({ delay: 1300, loop: true, callback: jump });
+        s.confetti();
+      } else if (won) { Sound.fanfare(); s.tweens.add({ targets: rancher, y: '-=6', duration: 200, yoyo: true, repeat: 5 }); }
+      else Sound.sad();
+
+      var box = s.add.graphics();
+      box.fillStyle(hx(C.k), 1).fillRect(0, 118, 256, 122);
+      box.lineStyle(2, hx(C.w), 1).strokeRect(4, 121, 248, 92);
+      var title = won ? won.place + ' PLACE!' : 'NO RIBBON THIS TIME';
+      txt(s, 128, 127, title, won ? C.gd : C.g1, 8).setOrigin(0.5, 0);
+      var stats = 'COWS ' + d.weight + ' LB' + (d.mode === 'little' ? '' : '  SOIL ' + d.soil);
+      txt(s, 128, 139, stats, C.w, 8).setOrigin(0.5, 0);
+      var why;
+      if (won && won.place === '1ST') why = isJer ? 'TOP HAND WORK! JEREMY IS DANCING!' : 'TOP HAND WORK! LAUREL AND ROSIE JUMP FOR JOY!';
+      else {
+        var next = won ? tiers[tiers.indexOf(won) - 1] : tiers[tiers.length - 1];
+        var needs = [];
+        if (d.weight < next.w) needs.push((next.w - d.weight) + ' MORE LB');
+        if (d.mode !== 'little' && d.soil < next.s) needs.push((next.s - d.soil) + ' MORE SOIL');
+        why = next.place + ' NEEDS ' + needs.join(' AND ') + '. PICK TALL GRASS, REST THE REST.';
+      }
+      txt(s, 10, 153, why, C.lg, 8, { wordWrap: { width: 236 }, lineSpacing: 3 });
+      var fact = FACTS[Math.floor(Math.random() * FACTS.length)];
+      txt(s, 10, 188, fact, C.kh, 8, { wordWrap: { width: 236 }, lineSpacing: 3 });
+      button(s, 72, 219, 112, 17, 'PLAY AGAIN', C.r, function () { Sound.select(); s.scene.start('select'); });
+    },
+    dust: function (x, y) {
+      var s = this;
+      for (var i = 0; i < 8; i++) {
+        var p = s.add.rectangle(x + (i - 4) * 3, y - 1, 2, 2, hx(i % 2 ? C.tan : C.cr)).setDepth(15);
+        s.tweens.add({ targets: p, x: '+=' + ((i - 4) * 3), y: '-=' + (3 + (i % 3) * 2), alpha: 0, duration: 450, onComplete: function (t, tg) { tg[0].destroy(); } });
+      }
+    },
+    confetti: function () {
+      var s = this, cols = [C.gd, C.r, C.lb, C.lg, C.pk, C.w];
+      for (var i = 0; i < 40; i++) {
+        var c = s.add.rectangle(Math.floor(Math.random() * 256), -4 - Math.random() * 60, 2, 2, hx(cols[i % cols.length])).setDepth(20);
+        s.tweens.add({ targets: c, y: 120 + Math.random() * 10, x: '+=' + (Math.floor(Math.random() * 30) - 15), duration: 1800 + Math.random() * 1500, delay: Math.random() * 1500, repeat: 2 });
+      }
+    }
+  });
+
+  function start() {
+    var el = document.getElementById('graze-it-nes');
+    if (!el || el.dataset.started) return;
+    el.dataset.started = '1';
+    new Phaser.Game({
+      type: Phaser.AUTO, parent: el, width: 256, height: 240, pixelArt: true, backgroundColor: '#000000',
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      scene: [Boot, Title, Select, Game, Show]
+    });
+  }
+  // wait for the pixel font (but never more than 2 seconds)
+  var go = function () { if (window.Phaser) start(); else setTimeout(go, 100); };
+  if (document.fonts && document.fonts.load) {
+    Promise.race([document.fonts.load('8px "Press Start 2P"'), new Promise(function (r) { setTimeout(r, 2000); })]).then(go, go);
+  } else go();
+})();
+</script>
+
+</body>
+</html>
