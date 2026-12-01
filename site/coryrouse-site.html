@@ -701,6 +701,9 @@ section.page-section:has(.cr) .fluid-engine{display:block!important} section.pag
 .cr .bridge-photo:has(.bridge-q-over) figcaption{margin-top:10px}
 .cr .bridge-photo{position:relative}
 .cr .bridge-photo figcaption{position:static}
+.cr .creds{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+@media(max-width:1100px){.cr .creds{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:740px){.cr .creds{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cr .creds>li:last-child:nth-child(odd){grid-column:span 2}}
 @media(max-width:740px){.cr .hero h1{font-size:clamp(40px,12vw,56px)!important}}
 </style>
 <header class="wrap top">
