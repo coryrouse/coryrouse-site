@@ -5,7 +5,8 @@ Master copy of the code that runs [coryrouse.com](https://www.coryrouse.com) (a 
 ## Files
 - `site/coryrouse-site.html` — the homepage itself. **Editing this file updates coryrouse.com** (live within about 5 minutes).
 - `site/squarespace-loader.html` — the small loader pasted once into the Squarespace code block; it pulls in the file above.
-- `resumes/Cory_Rouse_Resume_Web-1.pdf` — the résumé linked from the site at `/s/Cory_Rouse_Resume_Web-1.pdf`.
+- `site/Cory_Rouse_Resume.pdf` and `site/Cory_Rouse_Speaker_One-Sheet.pdf` — the résumé and one-sheet linked from the homepage.
+- `site/fonts/` — the site's fonts (self-hosted, so visitors' browsers don't contact Google). Licenses are in the same folder.
 
 ## How to update the site
 1. Ask Claude for the change, or edit `site/coryrouse-site.html` here on GitHub and commit.
@@ -14,7 +15,7 @@ Master copy of the code that runs [coryrouse.com](https://www.coryrouse.com) (a 
 No Squarespace step is needed unless the loader itself changes. To undo a change, revert the commit.
 
 ## How to update the website résumé
-Replace the file at the existing Squarespace link (`/s/Cory_Rouse_Resume_Web-1.pdf`) so the link keeps working.
+Replace `site/Cory_Rouse_Resume.pdf` here, then update the résumé link in `site/coryrouse-site.html` to the new commit. Before publishing, check it against the public-materials rules (no unannounced projects or internal program names).
 
 ## Playtest games (coryrouse.com/playtest)
 - `playtest/playtest-loader.html` — pasted ONCE into a code block on the private /playtest page. It pulls in `playtest/playtest-page.html`.

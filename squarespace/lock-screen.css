@@ -1,5 +1,5 @@
 /* === Playtest lock screen: match coryrouse.com navy theme === */
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;600;700&display=swap");
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/fraunces-latin-standard-normal.woff2") format("woff2")}@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/inter-latin-400-normal.woff2") format("woff2")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/inter-latin-600-normal.woff2") format("woff2")}@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/inter-latin-700-normal.woff2") format("woff2")}
 .sqs-slide-wrapper[data-slide-type="lock-screen"] .sqs-slide-container,
 .sqs-slide-wrapper[data-slide-type="lock-screen"] .sqs-slide,
 .sqs-slide-wrapper[data-slide-type="lock-screen"] .sqs-slide-layer{background:radial-gradient(120% 90% at 50% 0%,#1F2A44 0%,#141B2E 62%)!important}

@@ -1,5 +1,5 @@
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;600;700&family=Chewy&display=swap");
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/fraunces-latin-standard-normal.woff2") format("woff2")}@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/inter-latin-400-normal.woff2") format("woff2")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/inter-latin-600-normal.woff2") format("woff2")}@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/inter-latin-700-normal.woff2") format("woff2")}@font-face{font-family:"Chewy";font-style:normal;font-weight:400;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/fonts/chewy-latin-400-normal.woff2") format("woff2")}
 .cr,.cr *{box-sizing:border-box}
 .cr{--ink:#1F2A44;--paper:#F8F3EA;--card:#FFFCF7;--accent:#2B4C9B;--muted:#4E5568;--line:#E6DCCB;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,sans-serif;overflow:hidden;text-align:left}
 .cr h1,.cr h2,.cr h3,.cr p{color:inherit;margin:0}
@@ -860,6 +860,10 @@ section.page-section:has(.cr) .fluid-engine{display:block!important} section.pag
 .cr .more-btn,.cr .topics-btn{color:#F4EFE6!important;border-color:rgba(244,239,230,.75)!important;background:transparent!important}
 .cr footer{background:#0E1322!important;color:#B9C2D6}
 .cr footer a{color:#E9B949}
+.cr footer .foot-privacy{flex-basis:100%;margin:10px 0 0;font-size:13px;line-height:1.55;color:#B9C2D6;max-width:760px}
+.cr footer .foot-privacy summary{cursor:pointer;color:#E9B949;font-weight:600;padding:8px 0}
+.cr footer .foot-privacy p{margin:0 0 10px}
+.cr footer .foot-legal{flex-basis:100%;margin:6px 0 0;font-size:12px;line-height:1.5;color:#8A93AB;max-width:760px}
 .cr nav a[aria-current]{color:#E9B949!important}
 </style>
 <header class="wrap top">
@@ -875,7 +879,7 @@ section.page-section:has(.cr) .fluid-engine{display:block!important} section.pag
 <h1 id="cr-title">Build the business of <span class="h1-accent">belief.</span></h1>
 <p class="hero-sub" style="font-family:Fraunces,Georgia,serif;font-size:clamp(20px,2.4vw,26px);line-height:1.25;margin:10px 0 0;color:#E9B949">Living characters. Living worlds.</p>
 
-<p>Picture the first day. Cory doesn’t open a deck. He walks your floor, sits in your breakroom and asks your people why they do what they do. For 20 years at Walt Disney Imagineering, that’s how he built robots, characters and entire lands that guests believe in. Now he brings it to your team, on the keynote stage or in the workshop room. It starts with your first audience: your people.</p>
+<p>Picture the first day. Cory doesn’t open a deck. He walks your floor, sits in your breakroom and asks your people why they do what they do. For 20 years with Walt Disney Imagineering, that’s how he built robots, characters and entire lands that guests believe in. Now he brings it to your team, on the keynote stage or in the workshop room. It starts with your first audience: your people.</p>
 <div class="actions cta-row"><a class="button primary" id="cr-cta" href="mailto:cory@coryrouse.com?subject=Speaking%20inquiry">Book Cory to speak</a><a class="button" href="#cr-consulting">Work with Cory</a></div>
 </div>
 <div class="photo-wrap"><div class="hat-note">
@@ -1014,7 +1018,16 @@ section.page-section:has(.cr) .fluid-engine{display:block!important} section.pag
 </div></section>
 <script>(function(){var slot=document.getElementById('cr-sqs-form');if(!slot)return;var n=0;(function tryMove(){var blk=document.querySelector('.sqs-block-form');if(blk&&!slot.contains(blk)){var fe=blk.closest('.fe-block');slot.innerHTML='';slot.appendChild(blk);if(fe)fe.style.display='none';return}if(++n<80)setTimeout(tryMove,150)})()})();</script>
 
-<footer><div class="wrap"><span>Cory Rouse · Orlando, Florida</span><span class="foot-links"><a href="mailto:cory@coryrouse.com">cory@coryrouse.com</a><a href="https://www.linkedin.com/in/coryrouse/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/cory.rouse/" target="_blank" rel="noopener">Instagram</a><a href="#cr-top">Back to top ↑</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 Cory Rouse · Orlando, Florida</span><span class="foot-links"><a href="mailto:cory@coryrouse.com">cory@coryrouse.com</a><a href="https://www.linkedin.com/in/coryrouse/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/cory.rouse/" target="_blank" rel="noopener">Instagram</a><a href="#privacy" id="cr-privacy-link">Privacy</a><a href="#cr-top">Back to top ↑</a></span><details class="foot-privacy" id="privacy"><summary>Privacy policy</summary>
+<p><strong>Effective December 18, 2026.</strong> This site is run by Cory Rouse, Orlando, Florida. Questions or requests: <a href="mailto:cory@coryrouse.com">cory@coryrouse.com</a>.</p>
+<p><strong>What is collected.</strong> If you use the contact form or email Cory, you share your name, email address and whatever you write (for example, your organization and event details). The site is hosted by Squarespace, which records standard visit data such as IP address, browser, device and pages viewed, and may set cookies to run the site and measure traffic. Fonts, images and page code are delivered from jsDelivr and GitHub, which receive your IP address to send those files. The playtest games save your best score in your own browser only; it is not sent anywhere.</p>
+<p><strong>How it is used.</strong> To reply to you, to arrange speaking or consulting work, and to understand how the site is used. Your information is not sold, rented or shared for advertising.</p>
+<p><strong>Who else handles it.</strong> Only the service providers that run the site and email (such as Squarespace and Cory’s email provider), under their own privacy policies, or where the law requires it.</p>
+<p><strong>How long it is kept.</strong> Messages are kept as long as needed to respond and for ordinary business records, then deleted.</p>
+<p><strong>Your choices.</strong> You can ask to see, correct or delete the information you have sent by emailing the address above. If you are in California, the European Union or the United Kingdom, you may have additional rights under local law, and you can exercise them the same way. You can also block or delete cookies in your browser settings.</p>
+<p><strong>Children.</strong> This site is meant for adults and does not knowingly collect information from children under 13.</p>
+<p><strong>Changes.</strong> If this policy changes, the effective date above will change with it.</p>
+</details><p class="foot-legal">Star Wars, Marvel, Pixar, Disney and other names on this site are trademarks of their respective owners and are used only to describe Cory’s past work. No affiliation with or endorsement by those companies is implied. Project photos are used to illustrate that work and remain the property of their owners.</p></div></footer><script>(function(){function op(){if(location.hash==='#privacy'){var d=document.getElementById('privacy');if(d){d.open=true;setTimeout(function(){d.scrollIntoView({block:'start'})},300)}}}window.addEventListener('hashchange',op);op();var l=document.getElementById('cr-privacy-link');if(l)l.addEventListener('click',function(){var d=document.getElementById('privacy');if(d)d.open=true})})();</script>
 <script>(function(){var w=document.querySelector(".cr .photo-wrap"),h=w&&w.querySelector(".headshot");if(!h)return;h.addEventListener("click",function(){w.classList.toggle("show-hat")});})();</script>
 </div>
 <script>
