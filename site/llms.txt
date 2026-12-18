@@ -46,7 +46,7 @@
 
 ## Links
 - [Website](https://www.coryrouse.com/)
-- [Résumé (PDF)](https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@19693b3cc445b19f96385d10bf0662041b3a9823/site/Cory_Rouse_Resume.pdf)
+- [Résumé (PDF)](https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/Cory_Rouse_Resume.pdf)
 - [Speaker one-sheet (PDF)](https://cdn.jsdelivr.net/gh/coryrouse/coryrouse-site@main/site/Cory_Rouse_Speaker_One-Sheet.pdf)
 - [LinkedIn](https://www.linkedin.com/in/coryrouse/)
 - [Playtest games](https://www.coryrouse.com/playtest)
